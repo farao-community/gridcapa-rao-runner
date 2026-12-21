@@ -12,6 +12,7 @@ import com.farao_community.farao.rao_runner.api.resource.RaoRequest;
 import com.farao_community.farao.rao_runner.api.resource.RaoSuccessResponse;
 import com.powsybl.commons.report.ReportNode;
 import com.powsybl.glsk.commons.ZonalData;
+import com.powsybl.iidm.modification.scalable.Scalable;
 import com.powsybl.iidm.network.Network;
 import com.powsybl.openrao.commons.OpenRaoException;
 import com.powsybl.openrao.data.crac.api.Crac;
@@ -97,7 +98,17 @@ public class RaoRunnerService {
     private RaoInput getRaoInput(final RaoRequest raoRequest, final Network network, final Crac crac) throws FileImporterException {
         final RaoInput.RaoInputBuilder raoInputBuilder = RaoInput.build(network, crac);
         addCoreD2CCInputsIfPresent(raoRequest, raoInputBuilder, network);
+        addCounterTradeInputsIfPresent(raoRequest, raoInputBuilder, network);
         return raoInputBuilder.build();
+    }
+
+    private void addCounterTradeInputsIfPresent(final RaoRequest raoRequest, final RaoInput.RaoInputBuilder raoInputBuilder, final Network network) throws FileImporterException {
+        final Optional<String> optInstant = raoRequest.getInstant();
+        final Optional<String> optCounterTradeGlskUrl = raoRequest.getCounterTradeGlskFileUrl();
+        if (optInstant.isPresent() && optCounterTradeGlskUrl.isPresent()) {
+            final ZonalData<Scalable> counterTradeGlskProvider = fileImporter.importCounterTradeGlsk(optInstant.get(), optCounterTradeGlskUrl.get(), network);
+            raoInputBuilder.withCounterTradeGlskProvider(counterTradeGlskProvider);
+        }
     }
 
     private void addCoreD2CCInputsIfPresent(final RaoRequest raoRequest, final RaoInput.RaoInputBuilder raoInputBuilder, final Network network) throws FileImporterException {

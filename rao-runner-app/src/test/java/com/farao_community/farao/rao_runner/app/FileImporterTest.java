@@ -8,6 +8,7 @@ package com.farao_community.farao.rao_runner.app;
 
 import com.farao_community.farao.rao_runner.api.exceptions.RaoRunnerException;
 import com.powsybl.glsk.commons.ZonalData;
+import com.powsybl.iidm.modification.scalable.Scalable;
 import com.powsybl.iidm.network.Network;
 import com.powsybl.openrao.data.crac.api.Crac;
 import com.powsybl.openrao.data.refprog.referenceprogram.ReferenceProgram;
@@ -21,6 +22,7 @@ import java.io.IOException;
 import java.util.Objects;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 /**
  * @author Mohamed BenRejeb {@literal <mohamed.ben-rejeb at rte-france.com>}
@@ -109,6 +111,27 @@ class FileImporterTest {
                 .hasCauseInstanceOf(RaoRunnerException.class)
                 .cause()
                 .hasMessageContaining("URL 'glskUrl' is not part of application's whitelisted url's");
+    }
+
+    @Test
+    void checkCounterTradeGlskIsImportedCorrectly() throws FileImporterException {
+        Network network = Network.read("network.xiidm", getClass().getResourceAsStream("/rao_inputs/network.xiidm"));
+        ZonalData<Scalable> counterTradeGlsks = fileImporter.importCounterTradeGlsk("2019-01-08T21:30:00Z",
+                Objects.requireNonNull(getClass().getResource("/rao_inputs/glsk.xml")).toString(),
+                network);
+        assertEquals(4, counterTradeGlsks.getDataPerZone().size());
+        assertNotNull(counterTradeGlsks.getData("10YFR-RTE------C"));
+    }
+
+    @Test
+    void importCounterTradeGlskThrowsException() {
+        Network network = Network.read("network.xiidm", getClass().getResourceAsStream("/rao_inputs/network.xiidm"));
+        Assertions.assertThatThrownBy(() -> fileImporter.importCounterTradeGlsk(null, "counterTradeGlskUrl", network))
+                .isInstanceOf(FileImporterException.class)
+                .hasMessageContaining("Error occurred during counter-trade GLSK Provider creation")
+                .hasCauseInstanceOf(RaoRunnerException.class)
+                .cause()
+                .hasMessageContaining("URL 'counterTradeGlskUrl' is not part of application's whitelisted url's");
     }
 
     @Test
