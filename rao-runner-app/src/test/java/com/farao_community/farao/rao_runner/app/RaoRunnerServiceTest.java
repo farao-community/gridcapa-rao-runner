@@ -14,6 +14,7 @@ import com.powsybl.commons.report.ReportNode;
 import com.powsybl.glsk.api.GlskDocument;
 import com.powsybl.glsk.api.io.GlskDocumentImporters;
 import com.powsybl.glsk.commons.ZonalData;
+import com.powsybl.iidm.modification.scalable.Scalable;
 import com.powsybl.iidm.network.Network;
 import com.powsybl.openrao.commons.OpenRaoException;
 import com.powsybl.openrao.data.crac.api.Crac;
@@ -128,6 +129,7 @@ class RaoRunnerServiceTest {
                 .hasFieldOrPropertyWithValue("crac", crac)
                 .hasFieldOrPropertyWithValue("network", network)
                 .hasFieldOrPropertyWithValue("glsk", null)
+                .hasFieldOrPropertyWithValue("counterTradeGlsk", null)
                 .hasFieldOrPropertyWithValue("referenceProgram", null);
         Assertions.assertThat(abstractRaoResponse)
                 .isNotNull()
@@ -201,6 +203,43 @@ class RaoRunnerServiceTest {
                 .hasFieldOrPropertyWithValue("raoResultFileUrl", "simple-RaoResultJson-url")
                 .hasFieldOrPropertyWithValue("interrupted", false);
         checkComputationStartAndEndInstants(raoResponse);
+    }
+
+    @Test
+    void checkSuccessfulCounterTradeRaoRun() throws FileImporterException {
+        final RaoRequest counterTradeRaoRequest = new RaoRequest.RaoRequestBuilder()
+                .withId("id")
+                .withInstant("2019-01-08T12:30:00Z")
+                .withNetworkFileUrl("http://host:9000/network.xiidm")
+                .withCracFileUrl("http://host:9000/crac.json")
+                .withCounterTradeGlskFileUrl("http://host:9000/ct-glsk.xml")
+                .withRaoParametersFileUrl("raoParameters.json")
+                .build();
+        final RaoResult raoResult = mock(RaoResult.class);
+
+        final InputStream glskFileInputStream = getClass().getResourceAsStream("/rao_inputs/glsk.xml");
+        final GlskDocument glskDocument = GlskDocumentImporters.importGlsk(Objects.requireNonNull(glskFileInputStream));
+        final ZonalData<Scalable> counterTradeGlsks = glskDocument.getZonalScalable(network, OffsetDateTime.parse("2019-01-08T12:30:00Z").toInstant());
+
+        when(raoResult.getComputationStatus()).thenReturn(ComputationStatus.DEFAULT);
+        when(fileImporter.importCounterTradeGlsk(counterTradeRaoRequest.getInstant().get(), counterTradeRaoRequest.getCounterTradeGlskFileUrl().get(), network))
+                .thenReturn(counterTradeGlsks);
+
+        final ArgumentCaptor<RaoInput> raoInputCaptor = ArgumentCaptor.forClass(RaoInput.class);
+        when(raoRunnerProvider.run(raoInputCaptor.capture(), eq(raoParameters))).thenReturn(raoResult);
+
+        final AbstractRaoResponse abstractRaoResponse = raoRunnerService.runRao(counterTradeRaoRequest);
+
+        Assertions.assertThat(raoInputCaptor.getValue())
+                .isNotNull()
+                .hasFieldOrPropertyWithValue("crac", crac)
+                .hasFieldOrPropertyWithValue("network", network)
+                .hasFieldOrPropertyWithValue("glsk", null)
+                .hasFieldOrPropertyWithValue("counterTradeGlsk", counterTradeGlsks)
+                .hasFieldOrPropertyWithValue("referenceProgram", null);
+        Assertions.assertThat(abstractRaoResponse)
+                .isNotNull()
+                .hasFieldOrPropertyWithValue("raoFailed", false);
     }
 
     private static void checkComputationStartAndEndInstants(final RaoSuccessResponse raoResponse) {

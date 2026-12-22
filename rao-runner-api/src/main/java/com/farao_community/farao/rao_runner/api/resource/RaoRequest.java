@@ -31,6 +31,7 @@ public final class RaoRequest {
     private final String cracFileUrl;
     private final String refprogFileUrl;
     private final String realGlskFileUrl;
+    private final String counterTradeGlskFileUrl;
     private final String raoParametersFileUrl;
     private final String virtualhubsFileUrl;
     private final String resultsDestination;
@@ -45,6 +46,7 @@ public final class RaoRequest {
         this.cracFileUrl = builder.cracFileUrl;
         this.refprogFileUrl = builder.refprogFileUrl;
         this.realGlskFileUrl = builder.realGlskFileUrl;
+        this.counterTradeGlskFileUrl = builder.counterTradeGlskFileUrl;
         this.raoParametersFileUrl = builder.raoParametersFileUrl;
         this.virtualhubsFileUrl = builder.virtualhubsFileUrl;
         this.resultsDestination = builder.resultsDestination;
@@ -60,6 +62,7 @@ public final class RaoRequest {
         private String cracFileUrl;
         private String refprogFileUrl;
         private String realGlskFileUrl;
+        private String counterTradeGlskFileUrl;
         private String raoParametersFileUrl;
         private String virtualhubsFileUrl;
         private String resultsDestination;
@@ -105,6 +108,12 @@ public final class RaoRequest {
         @JsonProperty("realGlskFileUrl")
         public RaoRequestBuilder withRealGlskFileUrl(String realGlskFileUrl) {
             this.realGlskFileUrl = realGlskFileUrl;
+            return this;
+        }
+
+        @JsonProperty("counterTradeGlskFileUrl")
+        public RaoRequestBuilder withCounterTradeGlskFileUrl(String counterTradeGlskFileUrl) {
+            this.counterTradeGlskFileUrl = counterTradeGlskFileUrl;
             return this;
         }
 
@@ -170,6 +179,10 @@ public final class RaoRequest {
 
     public Optional<String> getRealGlskFileUrl() {
         return Optional.ofNullable(realGlskFileUrl);
+    }
+
+    public Optional<String> getCounterTradeGlskFileUrl() {
+        return Optional.ofNullable(counterTradeGlskFileUrl);
     }
 
     public String getRaoParametersFileUrl() {

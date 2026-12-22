@@ -32,6 +32,7 @@ class JsonApiConverterTest {
         assertEquals("cracFileUrl", raoRequest.getCracFileUrl());
         assertEquals("refprogFileUrl", raoRequest.getRefprogFileUrl().get());
         assertEquals("realGlskFileUrl", raoRequest.getRealGlskFileUrl().get());
+        assertEquals("counterTradeGlskFileUrl", raoRequest.getCounterTradeGlskFileUrl().get());
         assertEquals("raoParametersFileUrl", raoRequest.getRaoParametersFileUrl());
         assertEquals("virtualhubsFileUrl", raoRequest.getVirtualhubsFileUrl().get());
         assertEquals("resultsDestination", raoRequest.getResultsDestination().get());
@@ -49,6 +50,7 @@ class JsonApiConverterTest {
         assertEquals(raoRequest.getCracFileUrl(), importedRaoRequest.getCracFileUrl());
         assertEquals(raoRequest.getRefprogFileUrl(), importedRaoRequest.getRefprogFileUrl());
         assertEquals(raoRequest.getRealGlskFileUrl(), importedRaoRequest.getRealGlskFileUrl());
+        assertEquals(raoRequest.getCounterTradeGlskFileUrl(), importedRaoRequest.getCounterTradeGlskFileUrl());
         assertEquals(raoRequest.getRaoParametersFileUrl(), importedRaoRequest.getRaoParametersFileUrl());
         assertEquals(raoRequest.getResultsDestination(), importedRaoRequest.getResultsDestination());
         assertEquals(raoRequest.getTargetEndInstant(), importedRaoRequest.getTargetEndInstant());
@@ -63,6 +65,7 @@ class JsonApiConverterTest {
                 .withCracFileUrl("cracFileUrl")
                 .withRefprogFileUrl("refprogFileUrl")
                 .withRealGlskFileUrl("glskFileUrl")
+                .withCounterTradeGlskFileUrl("counterTradeGlskFileUrl")
                 .withRaoParametersFileUrl("raoParametersFileUrl")
                 .withResultsDestination("resultsDestination")
                 .withTargetEndInstant(Instant.ofEpochSecond(1637052884, 944727000))
@@ -96,6 +99,7 @@ class JsonApiConverterTest {
         assertEquals("raoParametersFileUrl", raoRequest.getRaoParametersFileUrl());
         assertEquals(Optional.empty(), raoRequest.getRefprogFileUrl());
         assertEquals(Optional.empty(), raoRequest.getRealGlskFileUrl());
+        assertEquals(Optional.empty(), raoRequest.getCounterTradeGlskFileUrl());
         assertEquals(Optional.empty(), raoRequest.getResultsDestination());
         assertEquals(Optional.empty(), raoRequest.getTargetEndInstant());
         assertEquals(Optional.empty(), raoRequest.getEventPrefix());

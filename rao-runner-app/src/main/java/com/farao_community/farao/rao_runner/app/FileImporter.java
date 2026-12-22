@@ -12,6 +12,7 @@ import com.powsybl.commons.report.ReportNode;
 import com.powsybl.glsk.api.GlskDocument;
 import com.powsybl.glsk.api.io.GlskDocumentImporters;
 import com.powsybl.glsk.commons.ZonalData;
+import com.powsybl.iidm.modification.scalable.Scalable;
 import com.powsybl.iidm.network.Network;
 import com.powsybl.openrao.data.crac.api.Crac;
 import com.powsybl.openrao.data.refprog.referenceprogram.ReferenceProgram;
@@ -22,6 +23,7 @@ import com.powsybl.openrao.virtualhubs.VirtualHubsConfiguration;
 import com.powsybl.openrao.virtualhubs.xml.XmlVirtualHubsConfiguration;
 import com.powsybl.sensitivity.SensitivityVariableSet;
 import org.apache.commons.io.FilenameUtils;
+import org.slf4j.Logger;
 import org.springframework.stereotype.Service;
 
 import java.io.IOException;
@@ -38,9 +40,11 @@ import java.time.OffsetDateTime;
 public class FileImporter {
 
     private final UrlConfiguration urlConfiguration;
+    private final Logger businessLogger;
 
-    public FileImporter(UrlConfiguration urlConfiguration) {
+    public FileImporter(UrlConfiguration urlConfiguration, Logger businessLogger) {
         this.urlConfiguration = urlConfiguration;
+        this.businessLogger = businessLogger;
     }
 
     RaoParameters importRaoParameters(String raoParametersFileUrl) throws FileImporterException {
@@ -83,6 +87,23 @@ public class FileImporter {
             final String message = String.format("Error occurred during GLSK Provider creation for timestamp %s, using GLSK file %s, and CGM network file %s",
                     instant,
                     FilenameUtils.getName(glskUrl),
+                    network.getNameOrId());
+            throw new FileImporterException(message, e);
+        }
+    }
+
+    ZonalData<Scalable> importCounterTradeGlsk(final String instant, final String counterTradeGlskUrl, final Network network) throws FileImporterException {
+        try {
+            final GlskDocument glskDocument;
+            try (InputStream glskInputStream = openUrlStream(counterTradeGlskUrl)) {
+                glskDocument = GlskDocumentImporters.importGlsk(glskInputStream);
+            }
+            final OffsetDateTime offsetDateTime = OffsetDateTime.parse(instant);
+            return glskDocument.getZonalScalable(network, offsetDateTime.toInstant());
+        } catch (Exception e) {
+            final String message = String.format("Error occurred during counter-trade GLSK Provider creation for timestamp %s, using GLSK file %s, and CGM network file %s",
+                    instant,
+                    FilenameUtils.getName(counterTradeGlskUrl),
                     network.getNameOrId());
             throw new FileImporterException(message, e);
         }

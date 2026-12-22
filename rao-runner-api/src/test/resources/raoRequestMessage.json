@@ -8,6 +8,7 @@
       "cracFileUrl": "cracFileUrl",
       "refprogFileUrl": "refprogFileUrl",
       "realGlskFileUrl": "realGlskFileUrl",
+      "counterTradeGlskFileUrl": "counterTradeGlskFileUrl",
       "raoParametersFileUrl": "raoParametersFileUrl",
       "virtualhubsFileUrl": "virtualhubsFileUrl",
       "resultsDestination": "resultsDestination",

@@ -30,6 +30,20 @@ class RaoRequestTest {
         assertNotNull(raoRequest);
         assertEquals("instant", raoRequest.getInstant().get());
         assertTrue(raoRequest.getTargetEndInstant().isEmpty());
+        assertTrue(raoRequest.getCounterTradeGlskFileUrl().isEmpty());
+    }
+
+    @Test
+    void checkRaoRequestWithCounterTradeGlsk() {
+        RaoRequest raoRequest = new RaoRequest.RaoRequestBuilder()
+                .withId("id")
+                .withInstant("instant")
+                .withNetworkFileUrl("networkFileUrl")
+                .withCracFileUrl("cracFileUrl")
+                .withCounterTradeGlskFileUrl("counterTradeGlskFileUrl")
+                .build();
+        assertNotNull(raoRequest);
+        assertEquals("counterTradeGlskFileUrl", raoRequest.getCounterTradeGlskFileUrl().get());
     }
 
     @Test
